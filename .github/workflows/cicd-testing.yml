@@ -8,9 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 env:
   ALLURE_RESULTS: allure-results
@@ -59,18 +57,14 @@ jobs:
         run: npm install -g allure-commandline
 
       - name: Generate Allure Report
-        run: allure generate "${{ env.ALLURE_RESULTS }}" --clean -o "${{ env.ALLURE_REPORT }}"
+        run: |
+          allure generate "${{ env.ALLURE_RESULTS }}" --clean -o "${{ env.ALLURE_REPORT }}"
+          touch "${{ env.ALLURE_REPORT }}/.nojekyll"
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+      - name: Publish Allure Report to gh-pages
+        uses: peaceiris/actions-gh-pages@v3
         with:
-          enablement: true
-
-      - name: Upload GitHub Pages Artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ${{ env.ALLURE_REPORT }}
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ${{ env.ALLURE_REPORT }}
+          force_orphan: true
